@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameStream - Premium Game Trailers</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<style>
+    :root {
+    --bg-color: #0f1014;
+    --nav-bg: rgba(15, 16, 20, 0.8);
+    --text-main: #ffffff;
+    --text-muted: #8f98a0;
+    --accent: #1f80e0; /* Hotstar/Jio Cinema style blue */
+    --accent-hover: #1560a8;
+    --card-bg: #16181f;
+    --transition: 0.3s ease;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    overflow-x: hidden;
+}
+
+/* Navbar */
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+    background: linear-gradient(to bottom, rgba(15,16,20,0.9) 0%, rgba(15,16,20,0) 100%);
+    transition: background var(--transition);
+}
+
+.navbar.scrolled {
+    background: var(--bg-color);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+}
+
+.nav-left {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+}
+
+.logo {
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.logo .highlight {
+    color: var(--accent);
+}
+
+.nav-links {
+    display: flex;
+    gap: 25px;
+}
+
+.nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: color var(--transition);
+}
+
+.nav-links a:hover, .nav-links a.active {
+    color: var(--text-main);
+}
+
+.nav-right {
+    display: flex;
+    gap: 25px;
+    font-size: 1.2rem;
+    color: var(--text-muted);
+}
+
+.search-icon, .profile-icon {
+    cursor: pointer;
+    transition: color var(--transition);
+}
+
+.search-icon:hover, .profile-icon:hover {
+    color: var(--text-main);
+}
+
+/* Hero Section */
+.hero {
+    height: 85vh;
+    background-size: cover;
+    background-position: center top;
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 0 5%;
+}
+
+.hero-vignette {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, #0f1014 0%, rgba(15,16,20,0) 50%),
+                linear-gradient(to top, #0f1014 0%, rgba(15,16,20,0) 30%);
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 600px;
+    margin-top: 100px;
+}
+
+.hero-title {
+    font-size: 4rem;
+    line-height: 1.1;
+    margin-bottom: 15px;
+    font-weight: 800;
+}
+
+.hero-meta {
+    display: flex;
+    gap: 15px;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+}
+
+.hero-meta span.rating {
+    background: rgba(255,255,255,0.2);
+    padding: 2px 8px;
+    border-radius: 4px;
+    color: white;
+}
+
+.hero-desc {
+    font-size: 1.1rem;
+    line-height: 1.5;
+    margin-bottom: 30px;
+    color: #cfd6df;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 15px;
+}
+
+.btn {
+    padding: 12px 28px;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all var(--transition);
+}
+
+.btn-primary {
+    background-color: var(--text-main);
+    color: var(--bg-color);
+}
+
+.btn-primary:hover {
+    background-color: rgba(255,255,255,0.8);
+    transform: scale(1.05);
+}
+
+.btn-secondary {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: var(--text-main);
+    backdrop-filter: blur(5px);
+}
+
+.btn-secondary:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+    transform: scale(1.05);
+}
+
+/* Main Content Rows */
+.content {
+    padding: 20px 5%;
+    margin-top: -50px; /* Overlap hero slightly */
+    position: relative;
+    z-index: 3;
+}
+
+.content-row {
+    margin-bottom: 50px;
+}
+
+.row-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.row-container {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    padding-bottom: 20px;
+    scrollbar-width: none; /* Firefox */
+}
+
+.row-container::-webkit-scrollbar {
+    display: none; /* Chrome/Safari */
+}
+
+.poster-card {
+    min-width: 220px;
+    width: 220px;
+    aspect-ratio: 2/3;
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.poster-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.poster-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.poster-overlay i {
+    font-size: 3rem;
+    color: white;
+}
+
+.poster-card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+    z-index: 10;
+}
+
+.poster-card:hover .poster-overlay {
+    opacity: 1;
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.modal.active {
+    display: flex;
+    opacity: 1;
+}
+
+.modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(10px);
+}
+
+.modal-content {
+    position: relative;
+    width: 90%;
+    max-width: 900px;
+    background: var(--card-bg);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+    transform: scale(0.9);
+    transition: transform 0.3s ease;
+}
+
+.modal.active .modal-content {
+    transform: scale(1);
+}
+
+.close-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(0,0,0,0.5);
+    border: none;
+    color: white;
+    font-size: 1.5rem;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+}
+
+.close-btn:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+.video-container {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: black;
+}
+
+.video-container iframe {
+    width: 100%;
+    height: 100%;
+}
+
+.modal-details {
+    padding: 30px;
+}
+
+.modal-details h2 {
+    font-size: 2rem;
+    margin-bottom: 10px;
+}
+
+.modal-meta {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+}
+
+.modal-details p {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: #cfd6df;
+    margin-bottom: 25px;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 15px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .hero-title { font-size: 2.5rem; }
+    .hero-desc { font-size: 1rem; }
+    .nav-links { display: none; }
+    .poster-card { min-width: 150px; width: 150px; }
+    .modal-details h2 { font-size: 1.5rem; }
+    .btn { padding: 10px 20px; font-size: 1rem; }
+}
+
+</style>
+<body>
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="nav-left">
+            <div class="logo">Game<span class="highlight">Stream</span></div>
+            <nav class="nav-links">
+                <a href="#" class="active">Home</a>
+                <a href="#">PC</a>
+                <a href="#">PlayStation</a>
+                <a href="#">Xbox</a>
+                <a href="#">Categories</a>
+            </nav>
+        </div>
+        <div class="nav-right">
+            <div class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+            <div class="profile-icon"><i class="fa-solid fa-user"></i></div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" style="background-image: url('https://cdn.akamai.steamstatic.com/steam/apps/1091500/library_hero.jpg');">
+        <div class="hero-vignette"></div>
+        <div class="hero-content">
+            <h1 class="hero-title">Neon Nights: <br>Cyberpunk Edition</h1>
+            <div class="hero-meta">
+                <span class="rating">M for Mature</span>
+                <span class="year">2020</span>
+                <span class="genre">RPG • Sci-Fi • Action</span>
+            </div>
+            <p class="hero-desc">Enter the massive open world of Night City. Customize your character's cyberware, skillset and playstyle, and explore a vast city where the choices you make shape the story and the world around you.</p>
+            <div class="hero-buttons">
+                <button class="btn btn-primary play-btn" data-video="https://www.youtube.com/embed/P99qJGrPNLs" data-title="Cyberpunk 2077" data-desc="Enter the massive open world of Night City. Customize your character's cyberware, skillset and playstyle, and explore a vast city where the choices you make shape the story and the world around you." data-meta="M for Mature | 2020 | RPG">
+                    <i class="fa-solid fa-play"></i> Watch Trailer
+                </button>
+                <button class="btn btn-secondary">
+                    <i class="fa-solid fa-plus"></i> Add to Watchlist
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="content">
+        <!-- Row 1: Action & Adventure -->
+        <div class="content-row">
+            <h2 class="row-title">Action & Adventure</h2>
+            <div class="row-container">
+                <div class="poster-card" data-video="https://www.youtube.com/embed/mrOE1EKeTjw" data-title="Marvel's Spider-Man Remastered" data-desc="Play as an experienced Peter Parker, fighting big crime and iconic villains in Marvel's New York." data-meta="T for Teen | Action">
+                    <img src="https://steamcdn-a.akamaihd.net/steam/apps/1817070/library_600x900_2x.jpg" alt="Spider-Man Remastered">
+                    <div class="poster-overlay"><i class="fa-solid fa-circle-play"></i></div>
+                </div>
+                <div class="poster-card" data-video="https://www.youtube.com/embed/NTunTURbyUU" data-title="Marvel's Spider-Man: Miles Morales" data-desc="Experience the rise of Miles Morales as the new hero masters incredible, explosive new powers to become his own Spider-Man." data-meta="T for Teen | Action">
+                    <img src="https://steamcdn-a.akamaihd.net/steam/apps/1817190/library_600x900_2x.jpg" alt="Miles Morales">
+                    <div class="poster-overlay"><i class="fa-solid fa-circle-play"></i></div>
+                </div>
+                <div class="poster-card" data-video="https://www.youtube.com/embed/sq3qE_Q6u1c" data-title="Assassin's Creed" data-desc="Step into the animus and experience the lives of your ancestors in this epic historical action franchise." data-meta="M for Mature | Stealth Action">
+                    <img src="https://steamcdn-a.akamaihd.net/steam/apps/812140/library_600x900_2x.jpg" alt="Assassin's Creed">
+                    <div class="poster-overlay"><i class="fa-solid fa-circle-play"></i></div>
+                </div>
+                <div class="poster-card" data-video="https://www.youtube.com/embed/WxjeV10H1F0" data-title="The Last of Us Part I" data-desc="Experience the emotional storytelling and unforgettable characters of Joel and Ellie in this remastered classic." data-meta="M for Mature | Action Adventure">
+                    <img src="https://steamcdn-a.akamaihd.net/steam/apps/1888930/library_600x900_2x.jpg" alt="The Last of Us">
+                    <div class="poster-overlay"><i class="fa-solid fa-circle-play"></i></div>
+                </div>
+                <div class="poster-card" data-video="https://www.youtube.com/embed/QkQpEDiY-EI" data-title="Resident Evil" data-desc="Survive the terrifying bio-organic horrors in this critically acclaimed survival horror masterpiece." data-meta="M for Mature | Survival Horror">
+                    <img src="https://steamcdn-a.akamaihd.net/steam/apps/2050650/library_600x900_2x.jpg" alt="Resident Evil">
+                    <div class="poster-overlay"><i class="fa-solid fa-circle-play"></i></div>
+                </div>
+                <div class="poster-card" data-video="https://www.youtube.com/embed/hfJ4Km46A-0" data-title="God of War" data-desc="Join Kratos and Atreus on a mythic journey for answers." data-meta="M for Mature | Action Adventure">
+                    <img src="https://steamcdn-a.akamaihd.net/steam/apps/1593500/library_600x900_2x.jpg" alt="Action Adventure">
+                    <div class="poster-overlay"><i class="fa-solid fa-circle-play"></i></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Row 2: Open World & RPGs -->
+        <div class="content-row">
+            <h2 class="row-title">Open World Masterpieces</h2>
+            <div class="row-container">
+                <div class="poster-card" data-video="https://www.youtube.com/embed/QkkoHAzjnUs" data-title="Grand Theft Auto V" data-desc="When a young street hustler, a retired bank robber and a terrifying psychopath land themselves in trouble, they must pull off a series of dangerous heists to survive." data-meta="M for Mature | Open World">
+                    <img src="https://steamcdn-a.akamaihd.net/steam/apps/271590/library_600x900_2x.jpg" alt="GTA V">
+                    <div class="poster-overlay"><i class="fa-solid fa-circle-play"></i></div>
+                </div>
+                <div class="poster-card" data-video="https://www.youtube.com/embed/eaW0tYpxyp0" data-title="Red Dead Redemption 2" data-desc="An epic tale of life in America's unforgiving heartland. The game's vast and atmospheric world also provides the foundation for a brand new online multiplayer experience." data-meta="M for Mature | Open World">
+                    <img src="https://steamcdn-a.akamaihd.net/steam/apps/1174180/library_600x900_2x.jpg" alt="RDR 2">
+                    <div class="poster-overlay"><i class="fa-solid fa-circle-play"></i></div>
+                </div>
+                <div class="poster-card" data-video="https://www.youtube.com/embed/HVRzx17WHVk" data-title="Red Dead Redemption" data-desc="Experience the epic western adventure that defined a generation, following the story of former outlaw John Marston." data-meta="M for Mature | Open World">
+                    <img src="https://upload.wikimedia.org/wikipedia/en/a/a7/Red_Dead_Redemption.jpg" alt="RDR 1">
+                    <div class="poster-overlay"><i class="fa-solid fa-circle-play"></i></div>
+                </div>
+                <div class="poster-card" data-video="https://www.youtube.com/embed/qLQiocaF8FA" data-title="Elden Ring" data-desc="Rise, Tarnished, and be guided by grace to brandish the power of the Elden Ring and become an Elden Lord in the Lands Between." data-meta="M for Mature | Action RPG">
+                    <img src="https://steamcdn-a.akamaihd.net/steam/apps/1245620/library_600x900_2x.jpg" alt="Elden Ring">
+                    <div class="poster-overlay"><i class="fa-solid fa-circle-play"></i></div>
+                </div>
+                <div class="poster-card" data-video="https://www.youtube.com/embed/P99qJGrPNLs" data-title="Cyberpunk 2077" data-desc="An open-world, action-adventure story set in Night City, a megalopolis obsessed with power, glamour and body modification." data-meta="M for Mature | RPG">
+                    <img src="https://steamcdn-a.akamaihd.net/steam/apps/1091500/library_600x900_2x.jpg" alt="Cyberpunk 2077">
+                    <div class="poster-overlay"><i class="fa-solid fa-circle-play"></i></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 3: Fighting & Competitive -->
+        <div class="content-row">
+            <h2 class="row-title">Fighting & Competitive</h2>
+            <div class="row-container">
+                <div class="poster-card" data-video="https://www.youtube.com/embed/2hEuMEswRJU" data-title="Tekken 8" data-desc="Get ready for the next chapter in the legendary fighting game franchise with stunning new graphics and brutal mechanics." data-meta="T for Teen | Fighting">
+                    <img src="https://steamcdn-a.akamaihd.net/steam/apps/1778820/library_600x900_2x.jpg" alt="Tekken">
+                    <div class="poster-overlay"><i class="fa-solid fa-circle-play"></i></div>
+                </div>
+                <div class="poster-card" data-video="https://www.youtube.com/embed/jZjb_vP72aI" data-title="Mortal Kombat 1" data-desc="Discover a reborn Mortal Kombat Universe created by the Fire God Liu Kang. Mortal Kombat 1 ushers in a new era of the iconic franchise." data-meta="M for Mature | Fighting">
+                    <img src="https://steamcdn-a.akamaihd.net/steam/apps/1971870/library_600x900_2x.jpg" alt="Mortal Kombat">
+                    <div class="poster-overlay"><i class="fa-solid fa-circle-play"></i></div>
+                </div>
+                <div class="poster-card" data-video="https://www.youtube.com/embed/r72GP1PIZa0" data-title="Call of Duty" data-desc="Welcome to the new era of Call of Duty. Drop into massive combat experiences with signature gunplay and intense multiplayer modes." data-meta="M for Mature | FPS">
+                    <img src="https://steamcdn-a.akamaihd.net/steam/apps/1938090/library_600x900_2x.jpg" alt="Call of Duty">
+                    <div class="poster-overlay"><i class="fa-solid fa-circle-play"></i></div>
+                </div>
+                <div class="poster-card" data-video="https://www.youtube.com/embed/uCd6zgbF8PE" data-title="PUBG: BATTLEGROUNDS" data-desc="Land, loot, survive! Play the original battle royale game that started a global phenomenon." data-meta="T for Teen | Battle Royale">
+                    <img src="https://steamcdn-a.akamaihd.net/steam/apps/578080/library_600x900_2x.jpg" alt="PUBG">
+                    <div class="poster-overlay"><i class="fa-solid fa-circle-play"></i></div>
+                </div>
+                <div class="poster-card" data-video="https://www.youtube.com/embed/PyMlV5_HRWk" data-title="Halo Infinite" data-desc="When all hope is lost and humanity's fate hangs in the balance, the Master Chief is ready to confront the most ruthless foe he's ever faced." data-meta="T for Teen | Sci-Fi Shooter">
+                    <img src="https://steamcdn-a.akamaihd.net/steam/apps/1240440/library_600x900_2x.jpg" alt="Sci-Fi Shooter">
+                    <div class="poster-overlay"><i class="fa-solid fa-circle-play"></i></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Video Modal -->
+    <div id="videoModal" class="modal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <button class="close-btn" id="closeModal"><i class="fa-solid fa-xmark"></i></button>
+            <div class="video-container">
+                <iframe id="trailerIframe" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div class="modal-details">
+                <h2 id="modalTitle">Game Title</h2>
+                <div class="modal-meta" id="modalMeta">Rating | Genre</div>
+                <p id="modalDesc">Game description goes here.</p>
+                <div class="modal-actions">
+                    <button class="btn btn-primary"><i class="fa-solid fa-gamepad"></i> Play Game</button>
+                    <button class="btn btn-secondary"><i class="fa-solid fa-share-nodes"></i> Share</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>// Navbar Scrolled State
+const navbar = document.querySelector('.navbar');
+window.addEventListener('scroll', () => {
+    if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+    } else {
+        navbar.classList.remove('scrolled');
+    }
+});
+
+// Modal Logic
+const modal = document.getElementById('videoModal');
+const closeModalBtn = document.getElementById('closeModal');
+const iframe = document.getElementById('trailerIframe');
+const modalTitle = document.getElementById('modalTitle');
+const modalDesc = document.getElementById('modalDesc');
+const modalMeta = document.getElementById('modalMeta');
+
+// Interactive Triggers
+const playTriggers = document.querySelectorAll('.poster-card, .play-btn');
+
+playTriggers.forEach(trigger => {
+    trigger.addEventListener('click', () => {
+        // Get data attributes
+        const videoUrl = trigger.getAttribute('data-video');
+        const title = trigger.getAttribute('data-title');
+        const desc = trigger.getAttribute('data-desc');
+        const meta = trigger.getAttribute('data-meta');
+
+        // Populate modal
+        // Appending autoplay=1 to YouTube URL so it plays automatically when modal opens
+        iframe.src = videoUrl + "?autoplay=1&mute=0&rel=0";
+        modalTitle.textContent = title;
+        modalDesc.textContent = desc;
+        modalMeta.textContent = meta;
+
+        // Show Modal
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden'; // Prevent background scrolling
+    });
+});
+
+// Close Modal Function
+const closeModal = () => {
+    modal.classList.remove('active');
+    document.body.style.overflow = 'auto'; // Restore scrolling
+    // Clear iframe src to stop video playback
+    setTimeout(() => {
+        iframe.src = "";
+    }, 300);
+};
+
+closeModalBtn.addEventListener('click', closeModal);
+
+// Close on clicking backdrop
+document.querySelector('.modal-backdrop').addEventListener('click', closeModal);
+
+// Close on Escape key
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Horizontal Scroll Support with Mouse Wheel for Rows
+const rows = document.querySelectorAll('.row-container');
+rows.forEach(row => {
+    row.addEventListener('wheel', (evt) => {
+        evt.preventDefault();
+        row.scrollLeft += evt.deltaY;
+    });
+});
+</script>
+</body>
+</html>
